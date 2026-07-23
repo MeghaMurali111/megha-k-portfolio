@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Megha K — QA Engineer | Test Execution Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-base:#0D1614;
+    --surface:#122019;
+    --surface-alt:#182B24;
+    --border:#25392F;
+    --border-soft:#1C2E27;
+    --text-primary:#EAF2ED;
+    --text-secondary:#8FA39A;
+    --text-tertiary:#5C7268;
+    --pass:#5EEAD4;
+    --pass-dim:#2C4A44;
+    --warn:#FBBF24;
+    --warn-dim:#4A3E1E;
+    --info:#93C5FD;
+    --font-mono:'JetBrains Mono', monospace;
+    --font-body:'Inter', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-base);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(94,234,212,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,234,212,0.025) 1px, transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+  a{color:inherit;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px;position:relative;z-index:1;}
+
+  /* ---------- Header / Run Summary ---------- */
+  .run-header{
+    border-bottom:1px solid var(--border);
+    padding:28px 0 0;
+    background:linear-gradient(180deg, rgba(94,234,212,0.04), transparent 60%);
+  }
+  .run-topline{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:12px; color:var(--text-tertiary);
+    padding-bottom:18px; letter-spacing:0.03em;
+  }
+  .run-topline .dot{color:var(--pass);}
+  .blink{animation:blink 1.4s step-start infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  .suite-title{
+    font-family:var(--font-mono);
+    font-weight:800;
+    font-size:clamp(32px,6vw,52px);
+    letter-spacing:-0.02em;
+    padding:8px 0 4px;
+  }
+  .suite-title .path{color:var(--text-tertiary); font-weight:500; font-size:0.55em;}
+  .suite-sub{
+    color:var(--text-secondary);
+    font-size:15px;
+    max-width:640px;
+    padding-bottom:22px;
+  }
+
+  .meta-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+  }
+  .meta-cell{
+    padding:14px 18px;
+    border-right:1px solid var(--border);
+  }
+  .meta-cell:last-child{border-right:none;}
+  .meta-label{
+    font-family:var(--font-mono); font-size:10px; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--text-tertiary); margin-bottom:6px;
+  }
+  .meta-value{font-family:var(--font-mono); font-size:14px; font-weight:600;}
+  .status-pass{
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--pass);
+  }
+  .status-pass::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--pass);
+    box-shadow:0 0 8px var(--pass);
+  }
+
+  .contact-row{
+    display:flex; flex-wrap:wrap; gap:18px;
+    padding:16px 0 26px;
+    font-family:var(--font-mono); font-size:12.5px;
+    color:var(--text-secondary);
+  }
+  .contact-row a{border-bottom:1px solid transparent; transition:border-color .15s, color .15s;}
+  .contact-row a:hover{color:var(--pass); border-color:var(--pass);}
+
+  /* ---------- Section shell ---------- */
+  section{padding:46px 0; border-bottom:1px solid var(--border-soft);}
+  .tc-head{
+    display:flex; align-items:baseline; gap:14px; margin-bottom:22px;
+  }
+  .tc-id{
+    font-family:var(--font-mono); font-size:13px; font-weight:700;
+    color:var(--pass); background:var(--pass-dim);
+    padding:3px 9px; border-radius:3px; letter-spacing:0.03em;
+  }
+  .tc-name{font-family:var(--font-mono); font-size:22px; font-weight:700;}
+  .tc-desc{color:var(--text-secondary); font-size:15px; max-width:680px; margin-bottom:20px;}
+
+  /* ---------- Summary ---------- */
+  .summary-block{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:3px solid var(--pass);
+    border-radius:4px;
+    padding:22px 24px;
+    font-size:15.5px;
+    color:var(--text-primary);
+  }
+  .summary-block .expect{
+    font-family:var(--font-mono); font-size:11px; color:var(--text-tertiary);
+    text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px;
+  }
+
+  /* ---------- Coverage matrix ---------- */
+  .coverage-groups{display:flex; flex-direction:column; gap:26px;}
+  .coverage-group-label{
+    font-family:var(--font-mono); font-size:11px; color:var(--text-tertiary);
+    text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;
+  }
+  .cov-row{
+    display:grid; grid-template-columns:170px 1fr 52px;
+    align-items:center; gap:14px; margin-bottom:10px;
+  }
+  .cov-name{font-size:13.5px; color:var(--text-primary); font-family:var(--font-mono);}
+  .cov-bar{
+    height:8px; background:var(--surface-alt); border-radius:2px; overflow:hidden;
+    position:relative; border:1px solid var(--border);
+  }
+  .cov-fill{
+    height:100%; border-radius:2px;
+    background:linear-gradient(90deg, var(--pass-dim), var(--pass));
+    width:0%;
+    transition:width 1.1s cubic-bezier(.4,0,.2,1);
+  }
+  .cov-pct{font-family:var(--font-mono); font-size:12.5px; color:var(--pass); text-align:right;}
+
+  .tool-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
+  .chip{
+    font-family:var(--font-mono); font-size:12px;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text-secondary); padding:5px 11px; border-radius:20px;
+  }
+
+  /* ---------- Execution log (experience) ---------- */
+  .log-entry{
+    border:1px solid var(--border); background:var(--surface);
+    border-radius:5px; margin-bottom:16px; overflow:hidden;
+  }
+  .log-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 20px; cursor:pointer; user-select:none;
+    gap:12px;
+  }
+  .log-head:hover{background:var(--surface-alt);}
+  .log-role{font-weight:700; font-size:15.5px;}
+  .log-org{color:var(--text-secondary); font-size:13.5px; font-family:var(--font-mono);}
+  .log-toggle{
+    font-family:var(--font-mono); font-size:12px; color:var(--pass);
+    display:flex; align-items:center; gap:8px; flex-shrink:0;
+  }
+  .caret{transition:transform .2s ease; display:inline-block;}
+  .log-entry.open .caret{transform:rotate(90deg);}
+  .log-body{
+    max-height:0; overflow:hidden; transition:max-height .3s ease;
+    border-top:1px solid var(--border);
+  }
+  .log-entry.open .log-body{max-height:900px;}
+  .log-steps{padding:18px 22px 20px; display:flex; flex-direction:column; gap:11px;}
+  .step{
+    display:flex; gap:10px; font-size:14.5px; color:var(--text-primary);
+  }
+  .step .mark{color:var(--pass); font-family:var(--font-mono); flex-shrink:0;}
+
+  /* ---------- Assertions (achievements) ---------- */
+  .assert-list{display:flex; flex-direction:column; gap:12px;}
+  .assert{
+    display:flex; align-items:flex-start; gap:12px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:5px; padding:14px 18px;
+  }
+  .assert .code{
+    font-family:var(--font-mono); font-size:11px; color:var(--warn);
+    background:var(--warn-dim); padding:2px 7px; border-radius:3px;
+    flex-shrink:0; margin-top:2px;
+  }
+  .assert p{font-size:14.5px;}
+
+  /* ---------- Environment (education + strengths) ---------- */
+  .env-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  @media (max-width:720px){.env-grid{grid-template-columns:1fr;}}
+  .env-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:5px; padding:20px 22px;
+  }
+  .env-card h4{
+    font-family:var(--font-mono); font-size:12px; color:var(--text-tertiary);
+    text-transform:uppercase; letter-spacing:0.07em; margin-bottom:12px;
+  }
+  .degree{margin-bottom:14px;}
+  .degree:last-child{margin-bottom:0;}
+  .degree-name{font-weight:600; font-size:14.5px;}
+  .degree-meta{font-size:13px; color:var(--text-secondary); font-family:var(--font-mono);}
+  .strength-list{list-style:none; display:flex; flex-direction:column; gap:9px;}
+  .strength-list li{
+    font-size:14px; color:var(--text-primary);
+    display:flex; gap:9px;
+  }
+  .strength-list li::before{content:"›"; color:var(--pass); font-family:var(--font-mono);}
+
+  /* ---------- Footer / teardown ---------- */
+  footer{padding:40px 0 60px;}
+  .teardown{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:16px;
+    font-family:var(--font-mono); font-size:12.5px; color:var(--text-tertiary);
+  }
+  .cta{
+    font-family:var(--font-mono); font-size:13px; color:var(--bg-base);
+    background:var(--pass); padding:10px 18px; border-radius:4px;
+    font-weight:700; text-decoration:none; display:inline-block;
+    transition:transform .15s ease;
+  }
+  .cta:hover{transform:translateY(-1px);}
+
+  ::selection{background:var(--pass-dim); color:var(--text-primary);}
+
+  @media (max-width:640px){
+    .meta-grid{grid-template-columns:1fr 1fr;}
+    .meta-cell{border-bottom:1px solid var(--border);}
+    .cov-row{grid-template-columns:110px 1fr 40px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="run-header">
+  <div class="wrap">
+    <div class="run-topline">
+      <span><span class="dot">●</span> RUN #QA-2026-0723 <span class="blink">_</span></span>
+      <span>ENV: PRODUCTION-READY</span>
+    </div>
+    <div class="suite-title">MEGHA.K<div class="path">/suites/qa-engineer/profile.spec</div></div>
+    <p class="suite-sub">Detail-oriented QA Engineer with 3+ years validating web, mobile, and API
+    quality across the marine domain — functional, regression, integration, and system testing,
+    backed by SQL-level verification and disciplined defect tracking.</p>
+
+    <div class="meta-grid">
+      <div class="meta-cell">
+        <div class="meta-label">Suite Status</div>
+        <div class="meta-value status-pass">ALL CHECKS PASSED</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Experience</div>
+        <div class="meta-value">3+ years</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Current Role</div>
+        <div class="meta-value">QA Engineer</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Location</div>
+        <div class="meta-value">Palakkad, Kerala</div>
+      </div>
+    </div>
+
+    <div class="contact-row">
+      <a href="mailto:meghamurali2803@gmail.com">meghamurali2803@gmail.com</a>
+      <a href="tel:+919061085466">+91 90610 85466</a>
+      <span>Kavilpadam (HO), Katampazhipuram, Palakkad – 678633, Kerala</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- TC-01 Summary -->
+  <section id="summary">
+    <div class="tc-head">
+      <span class="tc-id">TC-01</span>
+      <span class="tc-name">Professional Summary</span>
+    </div>
+    <div class="summary-block">
+      <div class="expect">Expected outcome → Consistent, high-quality software delivery</div>
+      Skilled in Functional, Regression, Integration and System Testing with hands-on experience
+      in Postman, SQL validation, defect tracking, and Agile methodologies. Strong ability to
+      analyze business requirements, identify defects, and ensure high-quality software delivery
+      within fast-paced environments.
+    </div>
+  </section>
+
+  <!-- TC-02 Coverage -->
+  <section id="coverage">
+    <div class="tc-head">
+      <span class="tc-id">TC-02</span>
+      <span class="tc-name">Test Coverage Matrix</span>
+    </div>
+    <p class="tc-desc">Core testing disciplines and the tooling used to execute them, expressed as
+    working proficiency coverage.</p>
+
+    <div class="coverage-groups">
+      <div>
+        <div class="coverage-group-label">Testing Disciplines</div>
+        <div class="cov-row"><span class="cov-name">Manual Testing</span><div class="cov-bar"><div class="cov-fill" data-pct="95"></div></div><span class="cov-pct">95%</span></div>
+        <div class="cov-row"><span class="cov-name">Functional Testing</span><div class="cov-bar"><div class="cov-fill" data-pct="92"></div></div><span class="cov-pct">92%</span></div>
+        <div class="cov-row"><span class="cov-name">Regression Testing</span><div class="cov-bar"><div class="cov-fill" data-pct="90"></div></div><span class="cov-pct">90%</span></div>
+        <div class="cov-row"><span class="cov-name">Integration Testing</span><div class="cov-bar"><div class="cov-fill" data-pct="85"></div></div><span class="cov-pct">85%</span></div>
+        <div class="cov-row"><span class="cov-name">System Testing</span><div class="cov-bar"><div class="cov-fill" data-pct="85"></div></div><span class="cov-pct">85%</span></div>
+        <div class="cov-row"><span class="cov-name">API Testing</span><div class="cov-bar"><div class="cov-fill" data-pct="88"></div></div><span class="cov-pct">88%</span></div>
+        <div class="cov-row"><span class="cov-name">Web &amp; Mobile Testing</span><div class="cov-bar"><div class="cov-fill" data-pct="88"></div></div><span class="cov-pct">88%</span></div>
+        <div class="cov-row"><span class="cov-name">Automation Basics</span><div class="cov-bar"><div class="cov-fill" data-pct="45"></div></div><span class="cov-pct">45%</span></div>
+      </div>
+
+      <div>
+        <div class="coverage-group-label">Tooling &amp; Environment</div>
+        <div class="tool-chips">
+          <span class="chip">Postman</span>
+          <span class="chip">JIRA</span>
+          <span class="chip">Asana</span>
+          <span class="chip">ClickUp</span>
+          <span class="chip">TestLink</span>
+          <span class="chip">SQL</span>
+          <span class="chip">Agile / Scrum</span>
+          <span class="chip">Web element locators</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TC-03 Execution Log -->
+  <section id="experience">
+    <div class="tc-head">
+      <span class="tc-id">TC-03</span>
+      <span class="tc-name">Execution Log</span>
+    </div>
+    <p class="tc-desc">Professional experience, logged step by step. Expand an entry to see the
+    full trace.</p>
+
+    <div class="log-entry open">
+      <div class="log-head" onclick="this.parentElement.classList.toggle('open')">
+        <div>
+          <div class="log-role">QA Engineer</div>
+          <div class="log-org">ProdEngines Pvt Ltd · Palakkad, India · Oct 2022 – Present</div>
+        </div>
+        <div class="log-toggle"><span class="caret">▶</span> trace</div>
+      </div>
+      <div class="log-body">
+        <div class="log-steps">
+          <div class="step"><span class="mark">✓</span> Performed manual testing for web and mobile applications in the marine domain.</div>
+          <div class="step"><span class="mark">✓</span> Designed and executed detailed test cases, scenarios, and test plans from business requirements.</div>
+          <div class="step"><span class="mark">✓</span> Ran functional, regression, integration, and system testing to ensure application quality.</div>
+          <div class="step"><span class="mark">✓</span> Performed API testing in Postman and validated API responses.</div>
+          <div class="step"><span class="mark">✓</span> Executed SQL queries for back-end data validation and database verification.</div>
+          <div class="step"><span class="mark">✓</span> Logged, tracked, and verified defects using JIRA and Asana.</div>
+          <div class="step"><span class="mark">✓</span> Collaborated with developers and business teams on requirement clarifications and defect resolution.</div>
+          <div class="step"><span class="mark">✓</span> Participated in Agile sprint planning, daily stand-ups, and QA review meetings.</div>
+          <div class="step"><span class="mark">✓</span> Maintained full test coverage and documentation using TestLink.</div>
+          <div class="step"><span class="mark">✓</span> Contributed to process improvements and adherence to quality standards.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TC-04 Assertions -->
+  <section id="achievements">
+    <div class="tc-head">
+      <span class="tc-id">TC-04</span>
+      <span class="tc-name">Assertions Passed</span>
+    </div>
+    <p class="tc-desc">Key outcomes verified across the role.</p>
+    <div class="assert-list">
+      <div class="assert"><span class="code">assert</span><p>Successfully tested multiple web and mobile applications to high-quality delivery standards.</p></div>
+      <div class="assert"><span class="code">assert</span><p>Improved defect reporting efficiency through structured documentation and validation.</p></div>
+      <div class="assert"><span class="code">assert</span><p>Contributed to timely product releases through effective regression and sanity testing.</p></div>
+    </div>
+  </section>
+
+  <!-- TC-05 Environment -->
+  <section id="environment">
+    <div class="tc-head">
+      <span class="tc-id">TC-05</span>
+      <span class="tc-name">Environment &amp; Prerequisites</span>
+    </div>
+    <div class="env-grid">
+      <div class="env-card">
+        <h4>Education</h4>
+        <div class="degree">
+          <div class="degree-name">Master of Business Administration (MBA)</div>
+          <div class="degree-meta">Indira Gandhi National Open University · 2024</div>
+        </div>
+        <div class="degree">
+          <div class="degree-name">B.Com in Computer Application</div>
+          <div class="degree-meta">Bharathiar University · 2021</div>
+        </div>
+      </div>
+      <div class="env-card">
+        <h4>Additional Strengths</h4>
+        <ul class="strength-list">
+          <li>Strong analytical and problem-solving skills</li>
+          <li>Effective communication and teamwork</li>
+          <li>Quick learner, adaptable to new technologies</li>
+          <li>Works independently and collaboratively</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <div class="teardown">
+    <span>// end of suite — 0 failures, 0 skipped</span>
+    <a class="cta" href="mailto:meghamurali2803@gmail.com">Run a conversation →</a>
+  </div>
+</footer>
+
+<script>
+  // Animate coverage bars on scroll into view
+  const bars = document.querySelectorAll('.cov-fill');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const el = e.target;
+        el.style.width = el.getAttribute('data-pct') + '%';
+        io.unobserve(el);
+      }
+    });
+  }, {threshold:0.3});
+  bars.forEach(b=>io.observe(b));
+</script>
+
+</body>
+</html>
